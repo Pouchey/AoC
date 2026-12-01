@@ -1,13 +1,56 @@
 {
   "years": [
     {
+      "year": 2026,
+      "days": [
+        1
+      ]
+    },
+    {
       "year": 2025,
-      "days": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
     },
     {
       "year": 2023,
       "days": [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
       ]
     }
   ],
@@ -325,6 +368,13 @@
       "part2Description": "After helping with the presents, you notice many more Elves have arrived at the Christmas tree farm, each bringing a star to put atop one of the trees. A particularly large Christmas tree suddenly flashes brightly when a large star magically appears above it. You go look for a ladder; only 23 stars to go.",
       "exampleAnswer1": 2,
       "exampleAnswer2": 0,
+      "firstPartCompleted": true,
+      "secondPartCompleted": true
+    },
+    "2026-01": {
+      "year": 2026,
+      "day": 1,
+      "title": "Day 1",
       "firstPartCompleted": true,
       "secondPartCompleted": true
     }
