@@ -31,6 +31,27 @@ const LEADERBOARD_PATH = `/${currentYear}/leaderboard/private/view/${process.env
 /**
  * Fetches the leaderboard data from Advent of Code
  */
+/** Puzzles unlock at midnight EST (UTC-5): 05:00 UTC. Unix seconds. */
+const unlockTs = (year: number, day: number) => Date.UTC(year, 11, day, 5) / 1000;
+
+const formatDuration = (seconds: number) => {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const sec = Math.floor(seconds % 60);
+  if (h >= 24) return `${Math.floor(h / 24)}j ${h % 24}h`;
+  if (h > 0) return `${h}h${String(m).padStart(2, '0')}`;
+  return `${m}m${String(sec).padStart(2, '0')}s`;
+};
+
+const formatDate = (ts: number) =>
+  new Date(ts * 1000).toLocaleString('fr-FR', {
+    timeZone: 'Europe/Paris',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
 const fetchLeaderboard = async (): Promise<LeaderboardData> => {
   return JSON.parse(await aocFetch(LEADERBOARD_PATH));
 };
@@ -47,6 +68,7 @@ const generateTeamsMessage = (data: LeaderboardData): string => {
     return `🎄 Advent of Code ${currentYear} - Leaderboard\n\nAucun participant n'a encore complété de défi.`;
   }
 
+  const year = parseInt(data.event, 10);
   let message = `🎄 Advent of Code ${data.event} - Leaderboard\n\n`;
   message += `📊 Classement (${members.length} participant${members.length > 1 ? 's' : ''})\n\n`;
 
@@ -102,7 +124,31 @@ const generateTeamsMessage = (data: LeaderboardData): string => {
   if (recentCompletions.length > 0) {
     message += `\n🆕 Dernières complétions\n`;
     recentCompletions.forEach((completion) => {
-      message += `• ${completion.name} - Jour ${completion.day}, Partie ${completion.part} \n`;
+      const taken = completion.timestamp - unlockTs(year, +completion.day);
+      message += `• ${completion.name} - Jour ${completion.day}, Partie ${completion.part} - le ${formatDate(completion.timestamp)} (en ${formatDuration(taken)})\n`;
+    });
+  }
+
+  // Solve times for the latest day someone has a star on
+  const lastDay = Math.max(...allCompletions.map((c) => +c.day));
+  const times = members
+    .map((member) => {
+      const parts = member.completion_day_level[lastDay];
+      const p1 = parts?.['1']?.get_star_ts;
+      const p2 = parts?.['2']?.get_star_ts;
+      return { name: member.name || 'Anonyme', p1, p2 };
+    })
+    .filter((t) => t.p1 !== undefined)
+    .sort((a, b) => (a.p2 ?? Infinity) - (b.p2 ?? Infinity) || a.p1! - b.p1!);
+
+  if (times.length > 0) {
+    const unlock = unlockTs(year, lastDay);
+    message += `\n⏱️ Temps du jour ${lastDay} (depuis l'ouverture)\n`;
+    times.forEach(({ name, p1, p2 }) => {
+      message += `• ${name} - Partie 1 en ${formatDuration(p1! - unlock)}`;
+      message += p2
+        ? `, Partie 2 en ${formatDuration(p2 - unlock)} (+${formatDuration(p2 - p1!)})\n`
+        : ', Partie 2 pas encore\n';
     });
   }
 
