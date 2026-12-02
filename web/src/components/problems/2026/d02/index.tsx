@@ -70,6 +70,104 @@ function Tape({ frame }: { frame: Frame }) {
   );
 }
 
+/** Part 2: the six piles on a clock, the robot's color, the distance to each pile and the greedy pick. */
+function Wheel({ frame }: { frame: Frame }) {
+  const { seq, pos, step, remaining } = frame;
+  const total = seq.length;
+  const cur = step > 0 ? seq[step - 1] : 0;
+  const next = step < total ? seq[step] : -1;
+  const most = Math.max(1, ...seq.reduce((acc, c) => (acc[c]++, acc), [0, 0, 0, 0, 0, 0]));
+  const end = pos[total];
+  return (
+    <Canvas
+      aspect={0.62}
+      maxHeight={460}
+      draw={(ctx, w, h) => {
+        const stripH = Math.max(14, h * 0.06);
+        const cx = w / 2;
+        const cy = (h - stripH - 16) / 2;
+        const R = Math.min(cx, cy) * 0.82;
+        const r0 = R * 0.28;
+        const angle = (c: number) => -Math.PI / 2 + (c * Math.PI) / 3;
+        const span = Math.PI / 3;
+        for (let c = 0; c < 6; c++) {
+          const a0 = angle(c) - span / 2 + 0.04;
+          const a1 = angle(c) + span / 2 - 0.04;
+          // empty track
+          ctx.fillStyle = C.cell;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, a0, a1);
+          ctx.arc(cx, cy, r0, a1, a0, true);
+          ctx.fill();
+          // pile left, as a radial bar
+          const rr = r0 + ((R - r0) * remaining[c]) / most;
+          ctx.fillStyle = PAINT[c];
+          ctx.globalAlpha = c === cur ? 1 : 0.75;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr, a0, a1);
+          ctx.arc(cx, cy, r0, a1, a0, true);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (c === cur) {
+            ctx.strokeStyle = C.text;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R + 3, a0, a1);
+            ctx.stroke();
+          }
+          // distance from the robot's color to this pile
+          const d = ((c - cur + 5) % 6) + 1;
+          const lx = cx + Math.cos(angle(c)) * (R + 16);
+          const ly = cy + Math.sin(angle(c)) * (R + 16);
+          ctx.font = `${c === next ? 'bold ' : ''}13px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = c === next ? C.gold : remaining[c] ? C.muted : C.line;
+          ctx.fillText(`${COLORS[c]} · ${d}`, lx, ly);
+        }
+        // arrow to the greedy pick (a loop when it stays on its color)
+        if (next >= 0) {
+          ctx.strokeStyle = C.gold;
+          ctx.fillStyle = C.gold;
+          ctx.lineWidth = 2.5;
+          const from = [cx + Math.cos(angle(cur)) * r0 * 0.9, cy + Math.sin(angle(cur)) * r0 * 0.9];
+          if (next === cur) {
+            ctx.beginPath();
+            ctx.arc(from[0], from[1], r0 * 0.35, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            const to = [
+              cx + Math.cos(angle(next)) * r0 * 0.9,
+              cy + Math.sin(angle(next)) * r0 * 0.9
+            ];
+            ctx.beginPath();
+            ctx.moveTo(from[0], from[1]);
+            ctx.quadraticCurveTo(cx, cy, to[0], to[1]);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(to[0], to[1], 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.fillStyle = C.text;
+        ctx.font = '600 15px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(next >= 0 ? `+${((next - cur + 5) % 6) + 1}` : 'done', cx, cy);
+        // whole route: one segment per jump, width = distance, colored by the landing color
+        const y = h - stripH - 2;
+        for (let k = 0; k < total; k++) {
+          ctx.fillStyle = PAINT[seq[k]];
+          ctx.globalAlpha = k < step ? 0.95 : 0.2;
+          ctx.fillRect((pos[k] / end) * w, y, ((pos[k + 1] - pos[k]) / end) * w + 0.5, stripH);
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = C.text;
+        ctx.fillRect((pos[step] / end) * w - 1, y - 4, 2, stripH + 8);
+      }}
+    />
+  );
+}
+
 export default function Day02(props: VizProps) {
   return (
     <DayViz
@@ -79,7 +177,7 @@ export default function Day02(props: VizProps) {
       caption={
         props.part === 1
           ? 'The robot follows the program on the endless roygbv tape, jumping to the next waypoint of each color. Bars: letters still to play.'
-          : 'Greedy rearrangement: at each step the robot takes the color that sends it furthest (its own color = 6, then the one just before…). Bars: letters left.'
+          : 'Greedy rearrangement: the piles of letters sit on a clock; from its color the robot reaches each pile in 6, 5, 4… steps and always takes the furthest non-empty one (gold). Bottom: the whole route, one segment per jump.'
       }
       render={(frame) => {
         const last = frame.step > 0 ? frame.seq[frame.step - 1] : 0;
@@ -90,7 +188,7 @@ export default function Day02(props: VizProps) {
               <Stat label="On" value={COLORS[last]} color={PAINT[last]} />
               <Stat label="Distance" value={frame.pos[frame.step]} color={C.gold} />
             </Stats>
-            <Tape frame={frame} />
+            {props.part === 1 ? <Tape frame={frame} /> : <Wheel frame={frame} />}
           </div>
         );
       }}

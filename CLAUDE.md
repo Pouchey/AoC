@@ -21,8 +21,9 @@ Parse in `loadData`, import helpers from `../../utils` (grid, movement, range, m
 
 ## Rules
 
-- `data/input` is git-ignored: never commit it, never print it whole (inspect with `head`/`wc`).
-  Web code loads inputs only optionally, as in `web/src/components/problems/2025/day12.tsx`.
+- `data/input` is git-ignored (commit it with `git add -f` so the deployed viz uses the real
+  input); never print it whole (inspect with `head`/`wc`). Web code loads inputs only
+  optionally, as in `web/src/components/problems/2025/day12.tsx`.
 - Never read `.env`, never submit answers. Only `utils/aoc.ts` calls adventofcode.com.
 - Days 1-12 since 2025; AoC time is UTC-5 (`utils/date.ts`).
 - Prettier style (auto-applied by hook); don't reformat or refactor old solutions unasked.
