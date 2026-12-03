@@ -4,7 +4,8 @@
       "year": 2026,
       "days": [
         1,
-        2
+        2,
+        3
       ]
     },
     {
@@ -383,6 +384,13 @@
       "year": 2026,
       "day": 2,
       "title": "Day 2",
+      "firstPartCompleted": true,
+      "secondPartCompleted": true
+    },
+    "2026-03": {
+      "year": 2026,
+      "day": 3,
+      "title": "Day 3",
       "firstPartCompleted": true,
       "secondPartCompleted": true
     }
