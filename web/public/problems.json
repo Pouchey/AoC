@@ -5,7 +5,8 @@
       "days": [
         1,
         2,
-        3
+        3,
+        4
       ]
     },
     {
@@ -376,23 +377,44 @@
     "2026-01": {
       "year": 2026,
       "day": 1,
-      "title": "Day 1",
+      "title": "Dusty Shed",
+      "part1Description": "Your input is a list of container ID numbers. Find the three IDs that appear most often and multiply them together.",
+      "part2Description": "Same list, but now find the three IDs that appear least often and multiply them together.",
+      "exampleAnswer1": 186276,
+      "exampleAnswer2": 193050,
       "firstPartCompleted": true,
       "secondPartCompleted": true
     },
     "2026-02": {
       "year": 2026,
       "day": 2,
-      "title": "Day 2",
+      "title": "Fulminating Farmland",
+      "part1Description": "A robot walks along an endless repeating line of colored waypoints (r, o, y, g, b, v), starting on red. Each letter of its program sends it to the next waypoint of that color; sum the distances travelled.",
+      "part2Description": "Rearrange the program greedily: at every step, use the remaining color that sends the robot the furthest. Sum the distances of this rearranged program.",
+      "exampleAnswer1": 16,
+      "exampleAnswer2": 32,
       "firstPartCompleted": true,
       "secondPartCompleted": true
     },
     "2026-03": {
       "year": 2026,
       "day": 3,
-      "title": "Day 3",
+      "title": "Foggy Forest",
+      "part1Description": "The input is a grid of trees (#) and ground (.). Count the grid-aligned squares of any size whose four corners are all trees.",
+      "part2Description": "Count the squares again, but now they may be rotated at any angle: any four trees forming a square count.",
+      "exampleAnswer1": 30,
+      "exampleAnswer2": 196,
       "firstPartCompleted": true,
       "secondPartCompleted": true
+    },
+    "2026-04": {
+      "year": 2026,
+      "day": 4,
+      "title": "Perilous Pier",
+      "part1Description": "Each line is a damaged barcode of colors (r, o, y, g, b, v) where ? can be any color. A printer repeats a sequence of instructions until the barcode length is reached; find the shortest sequence matching each barcode and sum those lengths.",
+      "exampleAnswer1": 16,
+      "firstPartCompleted": false,
+      "secondPartCompleted": false
     }
   }
 }
